@@ -12,6 +12,7 @@ Statistical methods for evaluating LLMs, agents, and generative AI systems from 
 6. [Coverage and the Wilson Interval](#coverage-and-the-wilson-interval)
 7. [Clustered Data and Effective Sample Size](#clustered-data-and-effective-sample-size)
 8. [Missing Data and Survivorship Bias](#missing-data-and-survivorship-bias)
+9. [Beyond the Mean: Distributions and Percentiles](#beyond-the-mean-distributions-and-percentiles)
 
 ## Motivation
 
@@ -172,6 +173,26 @@ In LLM and agentic evaluations, timeouts, context-window overflows, tool loops, 
 3. **Optional stopping (peeking):** Checking results after 50 tasks and stopping when a gap looks significant (or adding more tasks when it does not) pushes false-positive rates well above 5%.
 4. **Shared LLM-as-a-judge error (measurement error):** When one model grades all 1,000 outputs, systematic grader bias does not average out as $n$ grows, and judge variance adds uncertainty missing from binomial standard errors.
 5. **Frame and distribution mismatch (covariate shift):** Evaluating on an easy convenience sample produces a tight confidence interval around the wrong population pass rate if production traffic consists mostly of harder multi-step tasks.
+
+</details>
+
+## Beyond the Mean: Distributions and Percentiles
+
+A point estimate and its confidence interval describe the mean pass rate, not the stability of individual runs. Suppose we run Model A and Model B across 7 evaluations each. Model A scores 77%, 78%, 79%, 80%, 81%, 82%, and 83%. Model B scores 20%, 70%, 75%, 95%, 100%, 100%, and 100%. Both models have the exact same mean of 80.0%, and Model B even has a higher median (95.0% vs. 80.0%) and three 100% runs.
+
+Looking at the full score distribution tells a different story. Model A stays inside a 6 percentage point band (`SD = 2.2 pp`). Model B spans 80 percentage points (`SD = 29.3 pp`) and drops to 20% on its worst run. In production, a high ceiling does not offset catastrophic tail failures.
+
+Percentiles summarize the full distribution without collapsing it to a single average. Lower percentiles such as P5 and P10 (alongside the worst observed run) capture lower-tail reliability, P50 (the median) captures typical performance, and P90 captures the upper tail. Here Model A holds a P10 of 77.6%, while Model B drops to a P10 of 50.0% and a worst run of 20.0%.
+
+![Model A vs. Model B score distributions, worst-run tail risk, and percentiles](diagrams/score-distributions.png)
+
+<details>
+<summary><strong>In practice: choosing summary metrics for production readiness</strong></summary>
+
+- **Mean and cluster-robust CI:** Tracks overall expected performance across tasks.
+- **Lower percentiles (P5, P10) and worst-case runs:** Catches catastrophic regressions and tail failures, just as systems teams track P95 and P99 latency rather than average latency alone. In binary task evaluations, also inspect the worst-performing task categories or slices, not only repeated full-benchmark runs.
+- **Spread (IQR or standard deviation):** Measures run-to-run and slice-to-slice consistency.
+- **Sample size for tail percentiles:** Lower percentiles require enough runs to stabilize. On 5 to 7 runs, P10 depends heavily on the single worst run, whereas 20 to 50 or more runs produce a more stable lower-tail estimate.
 
 </details>
 
