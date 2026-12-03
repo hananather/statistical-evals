@@ -13,6 +13,7 @@ Statistical methods for evaluating LLMs, agents, and generative AI systems from 
 7. [Clustered Data and Effective Sample Size](#clustered-data-and-effective-sample-size)
 8. [Missing Data and Survivorship Bias](#missing-data-and-survivorship-bias)
 9. [Beyond the Mean: Distributions and Percentiles](#beyond-the-mean-distributions-and-percentiles)
+10. [Paired Comparisons and McNemar's Test](#paired-comparisons-and-mcnemars-test)
 
 ## Motivation
 
@@ -193,6 +194,44 @@ Percentiles summarize the full distribution without collapsing it to a single av
 - **Lower percentiles (P5, P10) and worst-case runs:** Catches catastrophic regressions and tail failures, just as systems teams track P95 and P99 latency rather than average latency alone. In binary task evaluations, also inspect the worst-performing task categories or slices, not only repeated full-benchmark runs.
 - **Spread (IQR or standard deviation):** Measures run-to-run and slice-to-slice consistency.
 - **Sample size for tail percentiles:** Lower percentiles require enough runs to stabilize. On 5 to 7 runs, P10 depends heavily on the single worst run, whereas 20 to 50 or more runs produce a more stable lower-tail estimate.
+
+</details>
+
+## Paired Comparisons and McNemar's Test
+
+When comparing Model A and Model B head to head, run both models on the exact same set of tasks and score each item side by side. For every task, compute the item-level difference `Model B - Model A`: `+1` when only Model B passes, `-1` when only Model A passes, and `0` when both agree. Pairing on the same tasks cancels out shared task difficulty because both models face the same easy and hard items:
+
+$$\mathrm{Var}(\hat{p}_B - \hat{p}_A) = \mathrm{Var}(\hat{p}_B) + \mathrm{Var}(\hat{p}_A) - 2\,\mathrm{Cov}(\hat{p}_A, \hat{p}_B)$$
+
+Because easy tasks tend to pass for both models and hard tasks tend to fail for both, the covariance term is positive and shrinks the variance of the difference.
+
+McNemar's test is the standard starting point for paired binary outcomes. It ignores concordant ties (tasks where both models pass or both fail) and focuses only on the discordant pairs where the two models disagree: $b$ tasks where only Model B passes (`B-only`) and $c$ tasks where only Model A passes (`A-only`). Under the null hypothesis that both models are equal, those disagreements should split roughly 50/50. With Edwards's continuity correction, McNemar's test statistic is:
+
+$$\chi^2 = \frac{(|b - c| - 1)^2}{b + c}$$
+
+A large $\chi^2$ produces a low $p$-value (below 0.05), which means the split is too lopsided to be due to chance. A small $\chi^2$ produces a high $p$-value, which means the split is compatible with chance.
+
+Two concrete examples show how sensitive this test is to the number of disagreements. Suppose Model A wins 10 discordant tasks and Model B wins 5 ($k = 15$). Even though 10 vs. 5 looks 2-to-1, McNemar's test gives $\chi^2 = 1.07$ and $p = 0.302$ (exact two-sided binomial $p = 0.302$), so that split can easily happen by chance. Now return to our opening 78% vs. 84% comparison on $n = 200$ paired tasks: suppose both models pass 152, both fail 28, Model B alone passes 16 ($b = 16$), and Model A alone passes 4 ($c = 4$). An unpaired two-sample test ignores the pairing and yields $p = 0.125$ (inconclusive). McNemar's test yields $\chi^2 = 6.05$ and $p = 0.014$ (exact binomial $p = 0.012$), separating the two models cleanly.
+
+![Item-by-item paired comparison and McNemar's test on discordant pairs](diagrams/paired-mcnemar.png)
+
+<details>
+<summary><strong>Derivation: how McNemar's test comes from a fair coin flip</strong></summary>
+
+Condition on the $k = b + c$ tasks where Model A and Model B disagree. If the two models have the same true pass rate, each disagreement is an independent fair coin flip with probability $1/2$ of going to Model B, so standardizing $b \sim \mathrm{Binomial}(k, 0.5)$ and squaring gives $\chi^2_1$.
+
+![First-principles derivation of McNemar's test from a fair coin flip](diagrams/mcnemar-derivation.png)
+
+</details>
+
+<details>
+<summary><strong>Beyond McNemar: paired tests for multi-run, continuous, and multi-model evals</strong></summary>
+
+1. **Paired $t$-test and cluster-paired bootstrap (clustered or continuous scores):** When each task has $m > 1$ runs or a continuous score, compute the per-task difference $d_q = \bar{y}_{q,B} - \bar{y}_{q,A}$ across all $M$ tasks and apply a paired $t$-interval or resample tasks with replacement.
+2. **Wilcoxon signed-rank test (skewed continuous metrics):** Nonparametric paired alternative for heavy-tailed metrics such as latency or token usage.
+3. **Bradley-Terry and Elo ratings (multi-model arenas):** Extends pairwise win/loss comparisons across three or more models without requiring every pair to share the same tasks.
+4. **Power analysis and minimum detectable effect (sample-size planning):** Estimates how many paired tasks $n$ are required before running an evaluation so a target gain (such as 3 to 5 pp) is reliably detectable.
+5. **Multiple testing correction (Holm-Bonferroni and Benjamini-Hochberg FDR):** Controls false positives when comparing many prompts, scaffolds, or checkpoints at once.
 
 </details>
 
