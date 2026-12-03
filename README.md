@@ -135,6 +135,12 @@ Here $m$ is the number of runs per question and $\rho$ is the correlation betwee
 
 ![Clustered evaluation runs and effective sample size](diagrams/effective-sample-size.png)
 
+When every question gets the same number of runs ($m = 10$), the overall pass rate $\hat{p}$ remains an unbiased estimate of the true pass rate $p$. Treating all 1,000 rows as independent does not bias $\hat{p}$, but it understates the standard error and causes severe undercoverage.
+
+To measure that breakdown across realistic agentic regimes, [simulations/clustered_coverage.py](simulations/clustered_coverage.py) runs 5,000 simulated evaluations of 100 tasks $\times$ 10 runs at a true pass rate of 78%. Across every correlation level, the mean $\hat{p}$ stays at 78.0%. Naive 1,000-row 95% confidence intervals hold at 94.7% coverage when runs are independent ($\rho = 0.0$), then drop to 75.7% for noisy rollouts ($\rho = 0.2$), 59.5% for tool-use agents ($\rho = 0.5$), and 51.3% for deterministic coding agents ($\rho = 0.8$). Cluster-robust 95% confidence intervals stay near the 95% target across all four regimes (95.0%, 94.8%, 94.5%, and 94.2%).
+
+![Monte Carlo simulation of naive versus cluster-robust 95% confidence interval coverage](diagrams/clustered-simulation.png)
+
 <details>
 <summary><strong>In practice: computing clustered standard errors without guessing correlation</strong></summary>
 
