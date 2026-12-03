@@ -56,21 +56,43 @@ This brings us back to 78% vs. 84%. A single model just swung 10 percentage poin
 
 ## Standard Errors and Confidence Intervals
 
-To answer that question, we need to quantify sampling uncertainty. Statisticians do this with standard errors and confidence intervals.
+To quantify sampling uncertainty, statisticians use standard errors and confidence intervals.
 
-Across $n$ independent Bernoulli trials, the variance of $\hat{p}$ scales as $1/n$ and its standard deviation across repeated runs (the standard error) scales as $1/\sqrt{n}$:
+Return to Model A from run 1 above: 41 passes out of $n = 50$ tasks gives $\hat{p} = 41/50 = 82\%$. For $n$ independent Bernoulli trials, the estimated standard error of $\hat{p}$ is:
 
-$$\mathrm{Var}(\hat{p}) = \frac{p(1 - p)}{n}, \qquad \mathrm{SE}(\hat{p}) = \sqrt{\frac{p(1 - p)}{n}}$$
+$$\widehat{\mathrm{SE}}(\hat{p}) = \sqrt{\frac{\hat{p}(1 - \hat{p})}{n}} = \sqrt{\frac{0.82 \times 0.18}{50}} \approx 0.054$$
 
-Increasing $n$ by 100x cuts the standard error by 10x. Cutting uncertainty in half requires 4x as many tasks. Because $p$ is unknown, we estimate the standard error by plugging in $\hat{p}$:
+That is 5.4 percentage points. Because $n$ sits inside the square root, the standard error shrinks at rate $1/\sqrt{n}$. Increasing $n$ by 100x cuts the standard error by 10x. Cutting uncertainty in half requires 4x as many tasks.
 
-$$\widehat{\mathrm{SE}}(\hat{p}) = \sqrt{\frac{\hat{p}(1 - \hat{p})}{n}}$$
+<details>
+<summary><strong>Derivation: where the standard error formula comes from</strong></summary>
 
-A confidence interval turns the standard error into a plausible range around $\hat{p}$. Under the normal approximation (the Wald interval), a 95% confidence interval is:
+Each binary task has variance $p(1 - p)$. Adding $n$ independent trials multiplies the variance by $n$, and dividing by $n$ to form the average divides the variance by $n^2$. Taking the square root gives the standard error.
+
+![First-principles derivation of the binomial standard error](diagrams/se-derivation.png)
+
+</details>
+
+Research papers usually report a confidence interval rather than a standard error alone. A confidence interval gives a plausible range around $\hat{p}$ that captures its sampling uncertainty. The simplest starting point is the 95% Wald interval:
 
 $$\hat{p} \pm 1.96 \, \widehat{\mathrm{SE}}(\hat{p})$$
 
-In repeated evaluations under the same conditions, 95% of intervals constructed this way cover the unknown $p$. (When $n$ is small or $\hat{p}$ is near 0% or 100%, a Wilson score interval is more accurate than the normal approximation.)
+For Model A (41/50 = 82%), the 95% Wald interval is 82.0% ± 10.6% (71.4% to 92.6%). Under repeated evaluations of the same setup, 95% of intervals constructed this way cover the unknown $p$.
+
+<details>
+<summary><strong>Aside: from standard error to a 95% confidence interval (test inversion)</strong></summary>
+
+By the central limit theorem, for moderate to large $n$, the standardized difference between $\hat{p}$ and $p$ is approximately standard normal. In 95% of runs, it stays within 1.96 standard errors of zero:
+
+$$\left|\frac{\hat{p} - p}{\widehat{\mathrm{SE}}(\hat{p})}\right| \le 1.96$$
+
+Inverting this two-sided test (solving for all candidate values of $p$ that would not be rejected at $\alpha = 0.05$) yields the 95% Wald interval:
+
+$$\hat{p} - 1.96 \, \widehat{\mathrm{SE}}(\hat{p}) \le p \le \hat{p} + 1.96 \, \widehat{\mathrm{SE}}(\hat{p})$$
+
+Keeping the unestimated denominator $\sqrt{p(1 - p)/n}$ and solving the resulting quadratic for $p$ produces the Wilson score interval, which is more accurate when $n$ is small or $\hat{p}$ is close to 0% or 100%.
+
+</details>
 
 Returning to 78% vs. 84% makes the impact of sample size immediate. At $n = 50$, the 95% intervals are 78.0% ± 11.5% and 84.0% ± 10.2%, which overlap heavily. At $n = 1{,}000$, the intervals narrow to 78.0% ± 2.6% and 84.0% ± 2.3%, separating the two models cleanly.
 
