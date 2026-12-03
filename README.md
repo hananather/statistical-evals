@@ -52,15 +52,15 @@ Zooming into individual tasks shows why this happens in LLM and agentic evaluati
 
 The size of the evaluation determines how much a single task changes the score.
 
-On $n = 10$ tasks, one extra pass moves the score from 8/10 (80%) to 9/10 (90%), a 10 percentage point change. On $n = 1{,}000$ tasks, one extra pass moves the score from 800/1,000 (80.0%) to 801/1,000 (80.1%), a 0.1 percentage point change. Each task carries weight $1/n$ in the average (its single-observation influence, or bounded difference).
+On $n = 10$ tasks, moving from 8/10 (80%) to 9/10 (90%) is a 10 percentage point change. On $n = 1{,}000$ tasks, moving from 800/1,000 (80.0%) to 801/1,000 (80.1%) is a 0.1 percentage point change. Each task carries weight $1/n$ in the average (its single-observation influence).
 
 ![Effect of flipping one task at n = 10 vs. n = 1,000](diagrams/sample-size-sensitivity.png)
 
-Here is the subtle catch. Making $n$ 100 times larger shrinks the impact of one flipped task by 100x, from 10% down to 0.1%, yet the overall run-to-run noise does not shrink by 100x. With 100 times as many tasks, there are also 100 times as many chances for random flips. Independent flips partially cancel each other out like steps in a random walk, so the variance of the average shrinks as $1/n$:
+Increasing $n$ by 100x shrinks the impact of one task by 100x. Overall run-to-run variability shrinks more slowly. Across $n$ independent Bernoulli trials, the variance of $\hat{p}$ scales as $1/n$ and its standard error scales as $1/\sqrt{n}$:
 
 $$\mathrm{Var}(\hat{p}) = \frac{p(1 - p)}{n}, \qquad \mathrm{SE}(\hat{p}) = \sqrt{\frac{p(1 - p)}{n}}$$
 
-The typical size of a random fluctuation from run to run (the standard error, $\mathrm{SE}(\hat{p})$) shrinks at rate $1/\sqrt{n}$. Increasing $n$ by 100x only cuts the error bars by 10x, and cutting uncertainty in half always requires 4x as many tasks.
+Increasing $n$ by 100x cuts the standard error by 10x. Cutting uncertainty in half requires 4x as many tasks.
 
 ## License
 
