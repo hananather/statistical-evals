@@ -253,6 +253,10 @@ Condition on the $k = b + c$ tasks where Model A and Model B disagree. If the tw
 
 </details>
 
+## Further Reading
+
+For a side-by-side comparison with Anthropic's statistical evaluation paper (Miller, 2024), curated papers from top statistics and machine learning journals, and a roadmap of future topics, see [FURTHER_READING.md](FURTHER_READING.md).
+
 ## License
 
 MIT
