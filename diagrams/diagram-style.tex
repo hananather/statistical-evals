@@ -1,0 +1,59 @@
+% Shared styles for statistical evaluation diagrams.
+% Load with \input{diagram-style} after \documentclass[tikz,border=8pt]{standalone}.
+% Deterministic PDF metadata so rebuilds of unchanged diagrams produce identical bytes.
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{amsmath}
+\usetikzlibrary{arrows.meta,backgrounds,calc,decorations.pathreplacing,fit,positioning}
+
+% Palette ported from the uncertainty-quantification diagram suite.
+\definecolor{known}{HTML}{D0FAE5}
+\definecolor{knownline}{HTML}{00D492}
+\definecolor{unknown}{HTML}{FFE4E8}
+\definecolor{unknownline}{HTML}{FF637E}
+\definecolor{neutral}{HTML}{F1F5F9}
+\definecolor{neutralline}{HTML}{62748E}
+\definecolor{ink}{HTML}{172B3A}
+\definecolor{muted}{HTML}{62748E}
+\definecolor{respondent}{HTML}{FEF3C6}
+\definecolor{respondentline}{HTML}{FFB900}
+\definecolor{nonrespondent}{HTML}{F3E8FF}
+\definecolor{nonrespondentline}{HTML}{C27AFF}
+\definecolor{modelbased}{HTML}{FFEDD4}
+\definecolor{modelbasedline}{HTML}{FF8904}
+\definecolor{conformal}{HTML}{EDE9FE}
+\definecolor{conformalline}{HTML}{7E6CFF}
+\definecolor{designbased}{HTML}{DFF2FE}
+\definecolor{designbasedline}{HTML}{00A6F4}
+\definecolor{passmark}{HTML}{059669}
+\definecolor{failmark}{HTML}{E11D48}
+
+% Base text sizes matching the UQ diagram suite.
+\newcommand{\seven}{\fontsize{7}{8.5}\selectfont}
+\newcommand{\eight}{\fontsize{8}{9.5}\selectfont}
+\newcommand{\nine}{\fontsize{9}{11}\selectfont}
+
+\tikzset{
+  every node/.append style={text=ink, font=\seven},
+  stage/.style={draw=neutralline, fill=neutral, line width=0.7pt, rounded corners=3pt},
+  set/.style={draw=neutralline, fill=white, line width=0.5pt, rounded corners=2pt,
+    minimum width=9mm, minimum height=4.8mm, inner sep=1.5pt},
+  tag/.style={line width=0.5pt, rounded corners=2pt, inner xsep=3pt, inner ysep=1.5pt,
+    minimum height=4mm},
+  knowntag/.style={tag, draw=knownline, fill=known},
+  unknowntag/.style={tag, draw=unknownline, fill=unknown},
+  passbox/.style={draw=knownline, fill=known, line width=0.65pt, rounded corners=2.5pt,
+    minimum width=6.2mm, minimum height=5.8mm, inner sep=1pt, font=\eight\bfseries},
+  failbox/.style={draw=unknownline, fill=unknown, line width=0.65pt, rounded corners=2.5pt,
+    minimum width=6.2mm, minimum height=5.8mm, inner sep=1pt, font=\eight\bfseries},
+  distbox/.style={draw=designbasedline, fill=designbased, line width=0.85pt, rounded corners=3.5pt},
+  title/.style={font=\eight\bfseries, inner sep=1pt},
+  sym/.style={inner sep=1pt},
+  word/.style={text=muted, align=center, inner sep=1pt},
+  flow/.style={-{Stealth[length=2.2mm, width=1.8mm]}, line width=1.05pt, draw=ink, shorten >=1.5pt},
+  branch/.style={-{Stealth[length=1.9mm, width=1.6mm]}, line width=0.85pt, draw=ink, shorten >=2pt, shorten <=1.5pt},
+  frame/.style={draw=neutralline, line width=0.6pt, rounded corners=5pt},
+  framelabel/.style={word, anchor=west},
+}

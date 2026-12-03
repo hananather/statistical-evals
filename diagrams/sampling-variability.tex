@@ -1,0 +1,79 @@
+% Sampling variability: three runs of Model A on n = 50 cases.
+\documentclass[tikz,border=8pt]{standalone}
+\input{diagram-style}
+
+\tikzset{
+  runpill/.style={
+    draw=modelbasedline,
+    fill=modelbased,
+    line width=0.8pt,
+    rounded corners=4pt,
+    minimum width=14mm,
+    minimum height=5.5mm,
+    inner xsep=5pt,
+    inner ysep=2pt,
+    font=\eight\bfseries,
+    text=ink,
+  },
+  obsdot/.style={
+    circle,
+    draw=modelbasedline,
+    fill=modelbased,
+    line width=1.1pt,
+    minimum size=2.8mm,
+    inner sep=0pt,
+  },
+}
+
+\begin{document}
+\begin{tikzpicture}
+
+% ---------------------------------------------------------------- Header
+\node[stage, title, minimum width=22mm, minimum height=6.8mm] (model) at (2.85, 0) {Model A};
+\node[distbox, font=\eight\bfseries, minimum width=24mm, minimum height=6.8mm] (cases) at (6.15, 0)
+  {$n = 50$ cases};
+\draw[flow, shorten <=2pt] (model.east) -- (cases.west);
+
+% ---------------------------------------------------------------- Three runs frame
+\draw[frame, fill=white] (0.35, -0.78) rectangle (5.15, -3.32);
+
+\node[runpill] at (1.28, -1.25) {Run 1};
+\node[font=\nine, text=ink] at (2.92, -1.25) {$41 / 50 \;=$};
+\node[font=\nine\bfseries, text=ink] at (4.38, -1.25) {82\%};
+
+\node[runpill] at (1.28, -2.05) {Run 2};
+\node[font=\nine, text=ink] at (2.92, -2.05) {$38 / 50 \;=$};
+\node[font=\nine\bfseries, text=ink] at (4.38, -2.05) {76\%};
+
+\node[runpill] at (1.28, -2.85) {Run 3};
+\node[font=\nine, text=ink] at (2.92, -2.85) {$43 / 50 \;=$};
+\node[font=\nine\bfseries, text=ink] at (4.38, -2.85) {86\%};
+
+% ---------------------------------------------------------------- Right brace & callout
+\draw[decorate, decoration={brace, amplitude=5.5pt}, draw=neutralline, line width=0.85pt]
+  (5.38, -0.92) -- (5.38, -3.18);
+
+\node[distbox, align=center, inner xsep=8pt, inner ysep=6pt, font=\eight, text=ink]
+  at (7.68, -2.05) {Estimates of the same\\underlying success rate $p$};
+
+% ---------------------------------------------------------------- Number line (70% to 90%)
+\draw[draw=neutralline, line width=0.85pt] (1.10, -4.55) -- (7.90, -4.55);
+
+\foreach \pct/\xpos in {70/1.10, 75/2.80, 80/4.50, 85/6.20, 90/7.90} {
+  \draw[draw=neutralline, line width=0.7pt] (\xpos, -4.55) -- (\xpos, -4.70);
+  \node[word] at (\xpos, -4.92) {\pct\%};
+}
+
+\node[obsdot] (d2) at (3.14, -4.55) {};
+\node[font=\seven\bfseries, text=ink, above=3pt of d2] {Run 2};
+
+\node[obsdot] (d1) at (5.18, -4.55) {};
+\node[font=\seven\bfseries, text=ink, above=3pt of d1] {Run 1};
+
+\node[obsdot] (d3) at (6.54, -4.55) {};
+\node[font=\seven\bfseries, text=ink, above=3pt of d3] {Run 3};
+
+\node[word] at (4.50, -5.32) {observed point estimates $\hat{p}$ across runs};
+
+\end{tikzpicture}
+\end{document}
