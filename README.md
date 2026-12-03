@@ -18,7 +18,7 @@ We do not need to invent new mathematics to answer this. Over a century of stati
 
 ## The Binomial Model
 
-Strip an evaluation down to its simplest case: we run Model A on $n = 10$ independent pass/fail tasks and get 7 passes (`1`) and 3 failures (`0`). Each task is a binary outcome (a Bernoulli trial) governed by some hidden probability $p$ that Model A passes a single task (the estimand we actually want to know).
+Strip an evaluation down to its simplest case: we run Model A on $n = 10$ independent pass/fail tasks and get 7 passes (`1`) and 3 failures (`0`). Each task is a binary outcome (a Bernoulli trial) with an unknown probability $p$ that Model A passes a single task (the estimand we actually want to know).
 
 If the tasks are independent and each has the same pass probability $p$, then counting the total passes $X$ gives a binomial distribution:
 
