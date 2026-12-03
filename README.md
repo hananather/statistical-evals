@@ -11,6 +11,7 @@ Statistical methods for evaluating LLMs, agents, and generative AI systems from 
 5. [Standard Errors and Confidence Intervals](#standard-errors-and-confidence-intervals)
 6. [Coverage and the Wilson Interval](#coverage-and-the-wilson-interval)
 7. [Clustered Data and Effective Sample Size](#clustered-data-and-effective-sample-size)
+8. [Missing Data and Survivorship Bias](#missing-data-and-survivorship-bias)
 
 ## Motivation
 
@@ -149,6 +150,28 @@ You do not need to guess $\rho$ to compute a valid standard error on clustered e
 $$\hat{p} = \frac{1}{M}\sum_{q=1}^{M} \bar{y}_q, \qquad \widehat{\mathrm{SE}}_{\mathrm{cluster}}(\hat{p}) = \sqrt{\frac{1}{M(M - 1)} \sum_{q=1}^{M} (\bar{y}_q - \hat{p})^2}$$
 
 If you use the bootstrap, resample questions with replacement (keeping all $m$ runs of each sampled question together) rather than resampling individual rows. Adding more runs per question ($m$) shrinks within-question rollout noise, but only adding more distinct questions ($M$) shrinks between-question difficulty variance.
+
+</details>
+
+## Missing Data and Survivorship Bias
+
+Sample size can also mislead when the evaluation pipeline silently drops failed runs from the denominator. Suppose Model A attempts 100 tasks and produces 70 passes, 10 graded failures, 12 timeouts, and 8 malformed outputs. Across all 100 attempted tasks, the true pass rate is 70/100 (70.0%). If the harness drops the 12 timeouts and 8 malformed outputs as unscored, the reported pass rate jumps to 70/80 (87.5%), an artificial gain of 17.5 percentage points.
+
+In LLM and agentic evaluations, timeouts, context-window overflows, tool loops, and malformed JSON happen disproportionately on hard tasks (Missing Not At Random, or MNAR). Removing those rows selectively deletes hard failures and produces survivorship bias. A related pipeline bug is retrying crashed runs and keeping only the passing retries. If 8 of the 20 errored tasks pass on retry while the remaining 12 are still dropped, the reported score rises to 78/88 (88.6%), silently replacing single-attempt evaluation (`pass@1`) with hidden multi-attempt selection.
+
+![Missing data, survivorship bias, and retry inflation in evaluation denominators](diagrams/survivorship-bias.png)
+
+> [!WARNING]
+> **Watch for the phrase "among completed runs" in evaluation reports.** Wording such as "among completed runs", "among valid outputs", or "excluding parser errors" signals survivorship bias. Use intent-to-treat scoring instead: keep every attempted task in the denominator, score model-caused timeouts, infinite loops, and malformed outputs as failures, and report true infrastructure outages separately rather than silently filtering them out.
+
+<details>
+<summary><strong>Sampling theory checklist: other ways evaluation sample sizes mislead</strong></summary>
+
+1. **Near-duplicate and template items (pseudoreplication):** A benchmark with 2,000 rows generated from 200 seed templates does not contain 2,000 independent observations. Shared templates create hidden clustering that inflates apparent sample size.
+2. **Benchmark contamination and adaptive overfitting (non-independent test set):** Training-data leakage or repeated prompt and scaffold tuning against one static evaluation set breaks independence from the target population. Wider or narrower confidence intervals cannot fix a biased sample.
+3. **Optional stopping (peeking):** Checking results after 50 tasks and stopping when a gap looks significant (or adding more tasks when it does not) pushes false-positive rates well above 5%.
+4. **Shared LLM-as-a-judge error (measurement error):** When one model grades all 1,000 outputs, systematic grader bias does not average out as $n$ grows, and judge variance adds uncertainty missing from binomial standard errors.
+5. **Frame and distribution mismatch (covariate shift):** Evaluating on an easy convenience sample produces a tight confidence interval around the wrong population pass rate if production traffic consists mostly of harder multi-step tasks.
 
 </details>
 
