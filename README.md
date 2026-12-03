@@ -111,6 +111,15 @@ The Wilson score interval fixes both failures by inverting the binomial test wit
 
 ![Intuition and anatomy of the Wilson 95% confidence interval](diagrams/wilson-intuition.png)
 
+<details>
+<summary><strong>Q&A: What if we observe 0 failures in our eval? (The Rule of Three)</strong></summary>
+
+Observing 0 failures in $n$ independent trials does not prove the true failure rate $f$ is zero. Asking what failure rate $f$ still has a 5% chance of producing 0 failures gives a quick one-sided 95% upper bound of $3 / n$ (the rule of three). For 0 failures in 200 trials, the true failure rate can still be as high as 1.5%.
+
+![Rule of three derivation and zero-failure probability curve for 200 trials](diagrams/rule-of-three.png)
+
+</details>
+
 ## License
 
 MIT
