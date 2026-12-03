@@ -14,6 +14,10 @@ Statistical methods for evaluating LLMs, agents, and generative AI systems from 
 
 A benchmark comes out for a new model or agent and reports 78% vs. 84%. Before we can draw any conclusions from those two numbers, we need to ask two basic questions: how much could those numbers change if we simply reran the evaluation, and did we compare the two models in a fair way?
 
+Every model or agent has an unknown true pass rate $p$ across the tasks we care about. Running an evaluation produces one finite-sample estimate $\hat{p}$ of that unknown rate, and rerunning the evaluation produces a different estimate.
+
+![Unknown true pass rate vs. observed evaluation estimate](diagrams/parameter-vs-estimate.png)
+
 We do not need to invent new mathematics to answer this. Over a century of statistics, experimental design, and measurement theory already solves these problems. We start from the simplest case and build up one piece at a time.
 
 ## The Binomial Model
@@ -84,15 +88,9 @@ For Model A (41/50 = 82%), the 95% Wald interval is 0.82 ± 0.106, or `[0.71, 0.
 <details>
 <summary><strong>Aside: from standard error to a 95% confidence interval (test inversion)</strong></summary>
 
-By the central limit theorem, for moderate to large $n$, the standardized difference between $\hat{p}$ and $p$ is approximately standard normal. In 95% of runs, it stays within 1.96 standard errors of zero:
+Under the central limit theorem, inverting the two-sided test at $\alpha = 0.05$ produces the 95% Wald interval.
 
-$$\left|\frac{\hat{p} - p}{\widehat{\mathrm{SE}}(\hat{p})}\right| \le 1.96$$
-
-Inverting this two-sided test (solving for all candidate values of $p$ that would not be rejected at $\alpha = 0.05$) yields the 95% Wald interval:
-
-$$\hat{p} - 1.96 \, \widehat{\mathrm{SE}}(\hat{p}) \le p \le \hat{p} + 1.96 \, \widehat{\mathrm{SE}}(\hat{p})$$
-
-Keeping the unestimated denominator $\sqrt{p(1 - p)/n}$ and solving the resulting quadratic for $p$ produces the Wilson score interval, which is more accurate when $n$ is small or $\hat{p}$ is close to 0% or 100%.
+![Central limit theorem and test inversion for the 95% Wald interval](diagrams/clt-test-inversion.png)
 
 </details>
 
