@@ -77,7 +77,9 @@ Research papers usually report a confidence interval rather than a standard erro
 
 $$\hat{p} \pm 1.96 \, \widehat{\mathrm{SE}}(\hat{p})$$
 
-For Model A (41/50 = 82%), the 95% Wald interval is 82.0% ± 10.6% (71.4% to 92.6%). Under repeated evaluations of the same setup, 95% of intervals constructed this way cover the unknown $p$.
+For Model A (41/50 = 82%), the 95% Wald interval is 0.82 ± 0.106, or `[0.71, 0.93]`. The unknown true pass rate $p$ is fixed, and the interval shifts with each new evaluation run. Across many repeated evaluations under the same setup, 95% of these intervals cover $p$ and 5% miss it.
+
+![Wald 95% confidence interval calculation and repeated-run coverage](diagrams/wald-coverage.png)
 
 <details>
 <summary><strong>Aside: from standard error to a 95% confidence interval (test inversion)</strong></summary>
