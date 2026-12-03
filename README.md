@@ -1,6 +1,6 @@
 # Statistical Evaluation of AI Systems
 
-Statistical methods for evaluating LLMs, agents, and generative AI systems.
+Statistical methods for evaluating LLMs, agents, and generative AI systems from first principles.
 
 ## Contents
 
@@ -8,18 +8,19 @@ Statistical methods for evaluating LLMs, agents, and generative AI systems.
 2. [The Binomial Model](#the-binomial-model)
 3. [Point Estimates](#point-estimates)
 4. [Sampling Variability](#sampling-variability)
+5. [Sample Size and the Square-Root Law](#sample-size-and-the-square-root-law)
 
 ## Motivation
 
-A benchmark comes out for a new model or agent and reports 78% vs. 84%. Before we can draw any conclusions from those two numbers, we need to know two things: how much those scores could change if we simply reran the evaluation, and whether we compared the two models in a fair way.
+A benchmark comes out for a new model or agent and reports 78% vs. 84%. Before we can draw any conclusions from those two numbers, we need to ask two basic questions: how much could those numbers change if we simply reran the evaluation, and did we compare the two models in a fair way?
 
-We do not need to reinvent the wheel to answer this. Over a century of statistics, experimental design, and measurement theory already provides the tools we need. We start from the ground up with the simplest statistical model of an evaluation.
+We do not need to invent new mathematics to answer this. Over a century of statistics, experimental design, and measurement theory already solves these problems. The trick is to start from the simplest possible mechanism and build up one piece at a time.
 
 ## The Binomial Model
 
-Suppose we run Model A on $n = 10$ independent pass/fail tasks and observe 7 passes (`1`) and 3 failures (`0`). Each task has a binary outcome (a Bernoulli trial) with some unknown underlying probability $p$ of passing (the estimand we actually want to know).
+Strip an evaluation down to its simplest case: we run Model A on $n = 10$ independent pass/fail tasks and get 7 passes (`1`) and 3 failures (`0`). Each task is a binary outcome (a Bernoulli trial) governed by some hidden probability $p$ that Model A passes a single task (the estimand we actually want to know).
 
-If the tasks are independent and share that same pass probability $p$, the total number of passes $X$ follows a binomial distribution:
+If the tasks are independent and each has the same pass probability $p$, then counting the total passes $X$ gives a binomial distribution:
 
 $$X \sim \mathrm{Binomial}(n = 10, p)$$
 
@@ -27,27 +28,39 @@ $$X \sim \mathrm{Binomial}(n = 10, p)$$
 
 ## Point Estimates
 
-When an evaluation reports 78% vs. 84%, each reported number is not the true pass rate $p$. It is a single-number summary computed from one sample (a point estimate, written $\hat{p}$):
+We never get to see the true $p$ directly. All we observe is the fraction of tasks that passed in one run (a point estimate, written $\hat{p}$):
 
 $$\hat{p} = \frac{\text{successes}}{\text{trials}} = \frac{X}{n}$$
 
-A percentage on its own hides the sample size behind it. Observing 7 out of 10, 70 out of 100, and 7,000 out of 10,000 all produce the exact same point estimate $\hat{p} = 70\%$, yet as $n$ grows, our estimate concentrates more tightly around the true $p$ (a consequence of the law of large numbers).
+That is all 78% and 84% really are: point estimates. And a bare percentage throws away critical information because it hides $n$. Getting 7 out of 10, 70 out of 100, and 7,000 out of 10,000 all print out as $\hat{p} = 70\%$, even though they carry completely different amounts of evidence. As $n$ grows, $\hat{p}$ settles closer and closer to the true $p$ (the law of large numbers).
 
 ![Point estimates across sample sizes](diagrams/point-estimates.png)
 
 ## Sampling Variability
 
-Because $\hat{p}$ comes from a finite sample of trials, rerunning the exact same model produces different scores (sampling variability). Suppose we evaluate Model A three times on $n = 50$ cases and observe 41/50 (82%), 38/50 (76%), and 43/50 (86%).
+Because $\hat{p}$ is measured from a finite sample, running the exact same model again gives a different number (sampling variability). Suppose we run Model A three times on $n = 50$ cases and get 41/50 (82%), 38/50 (76%), and 43/50 (86%).
 
-Model A did not get worse on run 2 and better on run 3. All three numbers are estimates of the same underlying success rate $p$.
+Model A did not get worse on run 2 and suddenly recover on run 3. Nothing changed about the model. All three numbers are just different draws estimating the exact same underlying success rate $p$.
 
 ![Sampling variability across three evaluation runs](diagrams/sampling-variability.png)
 
-Zooming in to individual tasks shows why this happens in LLM and agentic evaluations. Even when we run the exact same questions each time, stochastic decoding, tool calls, and multi-turn trajectories mean the model can flip between pass and fail on the very same task across runs (within-item rollout variance).
+Zooming into individual tasks shows why this happens in LLM and agentic evaluations. Even when we feed the model the exact same set of questions, stochastic decoding, tool calls, and multi-turn trajectories can flip a single task between pass and fail from one run to the next (within-item rollout variance).
 
 ![Task-level outcomes flipping across two evaluation runs](diagrams/task-level-variability.png)
 
-One pattern stands out right away: the fewer tasks we evaluate on, the more the score will shift from run to run (the spread of $\hat{p}$ is governed by the standard error, which shrinks at rate $1/\sqrt{n}$ as sample size grows). Next, we will quantify that spread formally.
+## Sample Size and the Square-Root Law
+
+Why does a small evaluation jump around so much while a large one barely budges? Look at what happens when a single task flips from fail to pass.
+
+On $n = 10$ tasks, going from 8/10 to 9/10 moves the score from 80% to 90%, a 10 percentage point jump. On $n = 1{,}000$ tasks, going from 800/1,000 to 801/1,000 moves the score from 80.0% to 80.1%, a 0.1 percentage point nudge. Every individual task carries weight $1/n$ in the average (its single-observation influence, or bounded difference).
+
+![Effect of flipping one task at n = 10 vs. n = 1,000](diagrams/sample-size-sensitivity.png)
+
+Here is the subtle catch. Making $n$ 100 times larger shrinks the impact of one flipped task by 100x, from 10% down to 0.1%, yet the overall run-to-run noise does not shrink by 100x. With 100 times as many tasks, there are also 100 times as many chances for random flips. Independent flips partially cancel each other out like steps in a random walk, so the variance of the average shrinks as $1/n$:
+
+$$\mathrm{Var}(\hat{p}) = \frac{p(1 - p)}{n}, \qquad \mathrm{SE}(\hat{p}) = \sqrt{\frac{p(1 - p)}{n}}$$
+
+The typical size of a random fluctuation from run to run (the standard error, $\mathrm{SE}(\hat{p})$) shrinks at rate $1/\sqrt{n}$. Increasing $n$ by 100x only cuts the error bars by 10x, and cutting uncertainty in half always requires 4x as many tasks.
 
 ## License
 
