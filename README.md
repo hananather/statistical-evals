@@ -140,9 +140,27 @@ Here $m$ is the number of runs per question and $\rho$ is the correlation betwee
 
 When every question gets the same number of runs ($m = 10$), the overall pass rate $\hat{p}$ remains an unbiased estimate of the true pass rate $p$. Treating all 1,000 rows as independent does not bias $\hat{p}$, but it understates the standard error and causes severe undercoverage.
 
-To measure that breakdown across realistic agentic regimes, [simulations/clustered_coverage.py](simulations/clustered_coverage.py) runs 5,000 simulated evaluations of 100 tasks $\times$ 10 runs at a true pass rate of 78%. Across every correlation level, the mean $\hat{p}$ stays at 78.0%. Naive 1,000-row 95% confidence intervals hold at 94.7% coverage when runs are independent ($\rho = 0.0$), then drop to 75.7% for noisy rollouts ($\rho = 0.2$), 59.5% for tool-use agents ($\rho = 0.5$), and 51.3% for deterministic coding agents ($\rho = 0.8$). Cluster-robust 95% confidence intervals stay near the 95% target across all four regimes (95.0%, 94.8%, 94.5%, and 94.2%).
+To measure that breakdown across realistic agentic regimes, we run a 5,000-trial Monte Carlo simulation of 100 tasks $\times$ 10 runs at a true pass rate of 78%. Across every correlation level, the mean $\hat{p}$ stays at 78.0%. Naive 1,000-row 95% confidence intervals hold at 94.7% coverage when runs are independent ($\rho = 0.0$), then drop to 75.7% for noisy rollouts ($\rho = 0.2$), 59.5% for tool-use agents ($\rho = 0.5$), and 51.3% for deterministic coding agents ($\rho = 0.8$). Cluster-robust 95% confidence intervals stay near the 95% target across all four regimes (95.0%, 94.8%, 94.5%, and 94.2%).
 
 ![Monte Carlo simulation of naive versus cluster-robust 95% confidence interval coverage](diagrams/clustered-simulation.png)
+
+<details>
+<summary><strong>Reproduce the simulation (Python and results table)</strong></summary>
+
+| Regime | $\rho$ | DEFF | $n_{\mathrm{eff}}$ | Mean $\hat{p}$ | Naive 95% CI coverage | Cluster-robust 95% CI coverage | Mean half-width (naive vs. cluster) |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Independent (i.i.d.) | 0.0 | 1.0 | 1,000 | 78.02% | 94.7% | 95.0% | $\pm 2.56$ pp vs. $\pm 2.59$ pp |
+| Noisy rollouts | 0.2 | 2.8 | 357 | 78.01% | 75.7% | 94.8% | $\pm 2.56$ pp vs. $\pm 4.34$ pp |
+| Tool-use agents | 0.5 | 5.5 | 182 | 78.03% | 59.5% | 94.5% | $\pm 2.56$ pp vs. $\pm 6.07$ pp |
+| Coding agents | 0.8 | 8.2 | 122 | 77.94% | 51.3% | 94.2% | $\pm 2.55$ pp vs. $\pm 7.43$ pp |
+
+Run the standalone NumPy script locally ([view source](simulations/clustered_coverage.py)):
+
+```bash
+python3 simulations/clustered_coverage.py
+```
+
+</details>
 
 <details>
 <summary><strong>In practice: computing clustered standard errors without guessing correlation</strong></summary>
