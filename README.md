@@ -9,6 +9,7 @@ Statistical methods for evaluating LLMs, agents, and generative AI systems from 
 3. [Point Estimates](#point-estimates)
 4. [Sampling Uncertainty](#sampling-uncertainty)
 5. [Standard Errors and Confidence Intervals](#standard-errors-and-confidence-intervals)
+6. [Coverage and the Wilson Interval](#coverage-and-the-wilson-interval)
 
 ## Motivation
 
@@ -97,6 +98,18 @@ Under the central limit theorem, inverting the two-sided test at $\alpha = 0.05$
 Returning to 78% vs. 84% makes the impact of sample size immediate. At $n = 50$, the 95% intervals are 78.0% ± 11.5% and 84.0% ± 10.2%, which overlap heavily. At $n = 1{,}000$, the intervals narrow to 78.0% ± 2.6% and 84.0% ± 2.3%, separating the two models cleanly.
 
 ![95% confidence intervals for 78% vs. 84% at n = 50 and n = 1,000](diagrams/confidence-intervals.png)
+
+## Coverage and the Wilson Interval
+
+A 95% confidence interval promises 95% nominal coverage across repeated runs. Different interval formulas achieve different actual coverage. When actual coverage falls below 95%, the interval suffers from undercoverage and produces false confidence. When actual coverage exceeds 95%, it suffers from overcoverage and is wider than necessary.
+
+The Wald interval suffers from severe undercoverage when $n$ is small or when $\hat{p}$ is close to 0% or 100%. Consider running the same model and prompt across $n = 20$ repeated trials (each trial is one fresh rollout on that fixed prompt, distinct from running once across $n$ different questions). At 19/20 passes (95%), the Wald interval reaches 104.6%, outside the valid probability range. At 20/20 passes (100%), the estimated standard error becomes zero and the Wald interval collapses to `[100%, 100%]`.
+
+![Comparison of Wald and Wilson 95% confidence intervals near 100%](diagrams/wald-vs-wilson.png)
+
+The Wilson score interval fixes both failures by inverting the binomial test without plugging $\hat{p}$ into the denominator first. For a 95% interval ($z = 1.96$), it pulls the center slightly toward 50% (similar to adding about 2 passes and 2 failures), adds a small $z^2 / (4n^2)$ floor so width never collapses to zero, and keeps both endpoints strictly inside `[0%, 100%]`.
+
+![Intuition and anatomy of the Wilson 95% confidence interval](diagrams/wilson-intuition.png)
 
 ## License
 
