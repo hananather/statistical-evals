@@ -12,3 +12,9 @@ dist/
 
 # Jupyter
 .ipynb_checkpoints/
+
+# LaTeX
+*.tex
+*.pdf
+*.aux
+*.log
