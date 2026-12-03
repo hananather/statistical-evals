@@ -50,9 +50,9 @@ Zooming into individual tasks shows why this happens in LLM and agentic evaluati
 
 ## Sample Size and the Square-Root Law
 
-Why does a small evaluation jump around so much while a large one barely budges? Look at what happens when a single task flips from fail to pass.
+The size of the evaluation determines how much a single task changes the score.
 
-On $n = 10$ tasks, going from 8/10 to 9/10 moves the score from 80% to 90%, a 10 percentage point jump. On $n = 1{,}000$ tasks, going from 800/1,000 to 801/1,000 moves the score from 80.0% to 80.1%, a 0.1 percentage point nudge. Every individual task carries weight $1/n$ in the average (its single-observation influence, or bounded difference).
+On $n = 10$ tasks, one extra pass moves the score from 8/10 (80%) to 9/10 (90%), a 10 percentage point change. On $n = 1{,}000$ tasks, one extra pass moves the score from 800/1,000 (80.0%) to 801/1,000 (80.1%), a 0.1 percentage point change. Each task carries weight $1/n$ in the average (its single-observation influence, or bounded difference).
 
 ![Effect of flipping one task at n = 10 vs. n = 1,000](diagrams/sample-size-sensitivity.png)
 
