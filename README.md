@@ -17,9 +17,9 @@ Statistical methods for evaluating LLMs, agents, and generative AI systems from 
 
 ## Motivation
 
-A benchmark comes out for a new model or agent and reports 78% vs. 84%. Before we can draw any conclusions from those two numbers, we need to ask two basic questions: how much could those numbers change if we simply reran the evaluation, and did we compare the two models in a fair way?
+Suppose Company B releases a new model (Model B) and publishes a benchmark showing an 84% pass rate against an existing baseline from Company A (Model A) at 78%, a 6 percentage point lead. Before we conclude that Model B truly outperforms Model A, we need to ask two basic questions: how much could each score change if we reran the benchmark, and did we compare the two models fairly on the same tasks?
 
-Every model or agent has an unknown true pass rate $p$ across the tasks we care about. Running an evaluation produces one finite-sample estimate $\hat{p}$ of that unknown rate, and rerunning the evaluation produces a different estimate.
+Each model has its own unknown true pass rate $p$ across the tasks we care about ($p_A$ for Model A and $p_B$ for Model B). Running a benchmark produces one finite-sample estimate $\hat{p}$ of that unknown rate, and rerunning the benchmark produces a different estimate.
 
 ![Unknown true pass rate vs. observed evaluation estimate](diagrams/parameter-vs-estimate.png)
 
@@ -41,7 +41,7 @@ We never observe the true probability $p$ directly. We only observe the fraction
 
 $$\hat{p} = \frac{\text{successes}}{\text{trials}} = \frac{X}{n}$$
 
-Both 78% and 84% are point estimates. A bare percentage hides the sample size $n$. Observing 7 out of 10, 70 out of 100, and 7,000 out of 10,000 all yield $\hat{p} = 70\%$, even though they carry very different amounts of evidence. As $n$ grows, $\hat{p}$ converges to the true $p$ (the law of large numbers).
+Model A's 78% and Model B's 84% are both point estimates. A bare percentage hides the sample size $n$. Observing 7 out of 10, 70 out of 100, and 7,000 out of 10,000 all yield $\hat{p} = 70\%$, even though they carry very different amounts of evidence. As $n$ grows, $\hat{p}$ converges to the true $p$ (the law of large numbers).
 
 ![Point estimates across sample sizes](diagrams/point-estimates.png)
 
@@ -61,7 +61,7 @@ The size of the evaluation determines how much a single task changes the score. 
 
 ![Effect of flipping one task at n = 10 vs. n = 1,000](diagrams/sample-size-sensitivity.png)
 
-This brings us back to 78% vs. 84%. A single model just swung 10 percentage points (76% to 86%) on 50 cases. Could a 6 percentage point gap between two models just be ordinary sampling variability?
+This brings us back to Model A (78%) vs. Model B (84%). One model just swung 10 percentage points (76% to 86%) across three runs of 50 tasks. Could a 6 percentage point lead for Model B just be ordinary sampling variability?
 
 ## Standard Errors and Confidence Intervals
 
@@ -99,7 +99,7 @@ Under the central limit theorem, inverting the two-sided test at $\alpha = 0.05$
 
 </details>
 
-Returning to 78% vs. 84% makes the impact of sample size immediate. At $n = 50$, the 95% intervals are 78.0% ± 11.5% and 84.0% ± 10.2%, which overlap heavily. At $n = 1{,}000$, the intervals narrow to 78.0% ± 2.6% and 84.0% ± 2.3%, separating the two models cleanly.
+Returning to Model A (78%) vs. Model B (84%) makes the impact of sample size immediate. At $n = 50$, the 95% intervals are 78.0% ± 11.5% for Model A and 84.0% ± 10.2% for Model B, which overlap heavily. At $n = 1{,}000$, the intervals narrow to 78.0% ± 2.6% and 84.0% ± 2.3%, separating the two models cleanly.
 
 ![95% confidence intervals for 78% vs. 84% at n = 50 and n = 1,000](diagrams/confidence-intervals.png)
 
@@ -140,7 +140,7 @@ Here $m$ is the number of runs per question and $\rho$ is the correlation betwee
 
 When every question gets the same number of runs ($m = 10$), the overall pass rate $\hat{p}$ remains an unbiased estimate of the true pass rate $p$. Treating all 1,000 rows as independent does not bias $\hat{p}$, but it understates the standard error and causes severe undercoverage.
 
-To measure that breakdown across realistic agentic regimes, we run a 5,000-trial Monte Carlo simulation of 100 tasks $\times$ 10 runs at a true pass rate of 78%. Across every correlation level, the mean $\hat{p}$ stays at 78.0%. Naive 1,000-row 95% confidence intervals hold at 94.7% coverage when runs are independent ($\rho = 0.0$), then drop to 75.7% for noisy rollouts ($\rho = 0.2$), 59.5% for tool-use agents ($\rho = 0.5$), and 51.3% for deterministic coding agents ($\rho = 0.8$). Cluster-robust 95% confidence intervals stay near the 95% target across all four regimes (95.0%, 94.8%, 94.5%, and 94.2%).
+To measure that breakdown across realistic agentic regimes, we run a 5,000-trial Monte Carlo simulation of 100 tasks $\times$ 10 runs for a baseline model with a true pass rate of 78% (matching Model A). Across every correlation level, the mean $\hat{p}$ stays at 78.0%. Naive 1,000-row 95% confidence intervals hold at 94.7% coverage when runs are independent ($\rho = 0.0$), then drop to 75.7% for noisy rollouts ($\rho = 0.2$), 59.5% for tool-use agents ($\rho = 0.5$), and 51.3% for deterministic coding agents ($\rho = 0.8$). Cluster-robust 95% confidence intervals stay near the 95% target across all four regimes (95.0%, 94.8%, 94.5%, and 94.2%).
 
 ![Monte Carlo simulation of naive versus cluster-robust 95% confidence interval coverage](diagrams/clustered-simulation.png)
 
@@ -197,7 +197,7 @@ In LLM and agentic evaluations, timeouts, context-window overflows, tool loops, 
 
 ## Beyond the Mean: Distributions and Percentiles
 
-A point estimate and its confidence interval describe the mean pass rate, not the stability of individual runs. Suppose we run Model A and Model B across 7 evaluations each. Model A scores 77%, 78%, 79%, 80%, 81%, 82%, and 83%. Model B scores 20%, 70%, 75%, 95%, 100%, 100%, and 100%. Both models have the exact same mean of 80.0%, and Model B even has a higher median (95.0% vs. 80.0%) and three 100% runs.
+A point estimate and its confidence interval describe the mean pass rate, not the stability of individual runs. Consider a separate comparison of two candidate models, Model A and Model B, across 7 evaluation runs each. Model A scores 77%, 78%, 79%, 80%, 81%, 82%, and 83%. Model B scores 20%, 70%, 75%, 95%, 100%, 100%, and 100%. Both models have the exact same mean of 80.0%, and Model B even has a higher median (95.0% vs. 80.0%) and three 100% runs.
 
 Looking at the full score distribution tells a different story. Model A stays inside a 6 percentage point band (`SD = 2.2 pp`). Model B spans 80 percentage points (`SD = 29.3 pp`) and drops to 20% on its worst run. In production, a high ceiling does not offset catastrophic tail failures.
 
@@ -229,7 +229,7 @@ $$\chi^2 = \frac{(|b - c| - 1)^2}{b + c}$$
 
 A large $\chi^2$ produces a low $p$-value (below 0.05), which means the split is too lopsided to be due to chance. A small $\chi^2$ produces a high $p$-value, which means the split is compatible with chance.
 
-Two concrete examples show how sensitive this test is to the number of disagreements. Suppose Model A wins 10 discordant tasks and Model B wins 5 ($k = 15$). Even though 10 vs. 5 looks 2-to-1, McNemar's test gives $\chi^2 = 1.07$ and $p = 0.302$ (exact two-sided binomial $p = 0.302$), so that split can easily happen by chance. Now return to our opening 78% vs. 84% comparison on $n = 200$ paired tasks: suppose both models pass 152, both fail 28, Model B alone passes 16 ($b = 16$), and Model A alone passes 4 ($c = 4$). An unpaired two-sample test ignores the pairing and yields $p = 0.125$ (inconclusive). McNemar's test yields $\chi^2 = 6.05$ and $p = 0.014$ (exact binomial $p = 0.012$), separating the two models cleanly.
+Two concrete examples show how sensitive this test is to the number of disagreements. Suppose Model A wins 10 discordant tasks and Model B wins 5 ($k = 15$). Even though 10 vs. 5 looks 2-to-1, McNemar's test gives $\chi^2 = 1.07$ and $p = 0.302$ (exact two-sided binomial $p = 0.302$), so that split can easily happen by chance. Now return to our opening comparison of Model A (78%) vs. Model B (84%) on $n = 200$ paired tasks: suppose both models pass 152, both fail 28, Model B alone passes 16 ($b = 16$), and Model A alone passes 4 ($c = 4$). An unpaired two-sample test ignores the pairing and yields $p = 0.125$ (inconclusive). McNemar's test yields $\chi^2 = 6.05$ and $p = 0.014$ (exact binomial $p = 0.012$), separating the two models cleanly.
 
 ![Item-by-item paired comparison and McNemar's test on discordant pairs](diagrams/paired-mcnemar.png)
 
