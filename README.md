@@ -32,7 +32,7 @@ We never get to see the true $p$ directly. All we observe is the fraction of tas
 
 $$\hat{p} = \frac{\text{successes}}{\text{trials}} = \frac{X}{n}$$
 
-That is all 78% and 84% really are: point estimates. And a bare percentage throws away critical information because it hides $n$. Getting 7 out of 10, 70 out of 100, and 7,000 out of 10,000 all print out as $\hat{p} = 70\%$, even though they carry completely different amounts of evidence. As $n$ grows, $\hat{p}$ settles closer and closer to the true $p$ (the law of large numbers).
+Both 78% and 84% are point estimates. And a bare percentage throws away critical information because it hides $n$. Getting 7 out of 10, 70 out of 100, and 7,000 out of 10,000 all print out as $\hat{p} = 70\%$, even though they carry completely different amounts of evidence. As $n$ grows, $\hat{p}$ settles closer and closer to the true $p$ (the law of large numbers).
 
 ![Point estimates across sample sizes](diagrams/point-estimates.png)
 
