@@ -10,6 +10,7 @@ Statistical methods for evaluating LLMs, agents, and generative AI systems from 
 4. [Sampling Uncertainty](#sampling-uncertainty)
 5. [Standard Errors and Confidence Intervals](#standard-errors-and-confidence-intervals)
 6. [Coverage and the Wilson Interval](#coverage-and-the-wilson-interval)
+7. [Clustered Data and Effective Sample Size](#clustered-data-and-effective-sample-size)
 
 ## Motivation
 
@@ -117,6 +118,31 @@ The Wilson score interval fixes both failures by inverting the binomial test wit
 Observing 0 failures in $n$ independent trials does not prove the true failure rate $f$ is zero. Asking what failure rate $f$ still has a 5% chance of producing 0 failures gives a quick one-sided 95% upper bound of $3 / n$ (the rule of three). For 0 failures in 200 trials, the true failure rate can still be as high as 1.5%.
 
 ![Rule of three derivation and zero-failure probability curve for 200 trials](diagrams/rule-of-three.png)
+
+</details>
+
+## Clustered Data and Effective Sample Size
+
+Suppose we evaluate a model on 100 benchmark questions and run each question 10 times. That produces 1,000 rows, but it is not a sample of 1,000 independent observations.
+
+The 10 runs on the same question share the same prompt and difficulty, so their outcomes are correlated (clustered data). Treating all 1,000 rows as independent understates the standard error and produces intervals that are too narrow.
+
+To measure how many independent observations the dataset is actually worth, statisticians divide total rows by the design effect:
+
+$$\mathrm{DEFF} = 1 + (m - 1)\rho, \qquad n_{\mathrm{eff}} = \frac{\text{total rows}}{\mathrm{DEFF}}$$
+
+Here $m$ is the number of runs per question and $\rho$ is the correlation between runs on the same question (the intraclass correlation coefficient, or ICC). At $m = 10$ and $\rho = 0.2$, the design effect is 2.8, so 1,000 rows carry the statistical weight of only 357 independent observations.
+
+![Clustered evaluation runs and effective sample size](diagrams/effective-sample-size.png)
+
+<details>
+<summary><strong>In practice: computing clustered standard errors without guessing correlation</strong></summary>
+
+You do not need to guess $\rho$ to compute a valid standard error on clustered evaluation runs. Average the $m$ binary outcomes inside each question $q = 1, \dots, M$ to get one score $\bar{y}_q \in [0, 1]$ per question, then compute the standard error across those $M$ independent question means:
+
+$$\hat{p} = \frac{1}{M}\sum_{q=1}^{M} \bar{y}_q, \qquad \widehat{\mathrm{SE}}_{\mathrm{cluster}}(\hat{p}) = \sqrt{\frac{1}{M(M - 1)} \sum_{q=1}^{M} (\bar{y}_q - \hat{p})^2}$$
+
+If you use the bootstrap, resample questions with replacement (keeping all $m$ runs of each sampled question together) rather than resampling individual rows. Adding more runs per question ($m$) shrinks within-question rollout noise, but only adding more distinct questions ($M$) shrinks between-question difficulty variance.
 
 </details>
 
